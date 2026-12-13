@@ -438,7 +438,11 @@ GROUP_DISEASE_INFO = {
 @st.cache_resource(show_spinner=False)
 def load_and_train_system():
     dfs = []
-    for fname in ['drugsComTest_raw.csv', 'drugsComTrain_raw.csv']:
+    for fname in [
+        'drugsComTest_raw.zip', 'drugsComTrain_p1.zip', 'drugsComTrain_p2.zip', 'drugsComTrain_p3.zip',
+        'drugsComTrain_raw.zip', 'drugsComTest_raw.csv', 'drugsComTrain_raw.csv'
+    ]:
+
         if os.path.exists(fname):
             try:
                 temp = pd.read_csv(fname, sep='\t', on_bad_lines='skip')
@@ -532,6 +536,10 @@ def load_and_train_system():
     y = df_sampled['sentiment']
 
     smote = SMOTE(random_state=42)
+    X_balanced, y_balanced = smote.fit_resample(X_tfidf, y)
+    min_class_count = int(y.value_counts().min())
+    k_val = min(5, max(1, min_class_count - 1))
+    smote = SMOTE(k_neighbors=k_val, random_state=42)
     X_balanced, y_balanced = smote.fit_resample(X_tfidf, y)
 
     model = LogisticRegression(C=10, solver='lbfgs', max_iter=1000, random_state=42)
